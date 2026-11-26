@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="宅建過去問">
+<meta name="theme-color" content="#14202b">
+<title>宅建士 過去問演習</title>
+<style>
+:root{
+  --ink:#14202b;
+  --ink-soft:#3d4b58;
+  --paper:#f6f5f1;
+  --card:#ffffff;
+  --rule:#ded9cd;
+  --seal:#b23a2e;
+  --moss:#3d6b52;
+  --gold:#8a7433;
+  --muted:#7b8189;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+  font-size:16px;line-height:1.7;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));
+}
+.mincho{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
+#app{max-width:540px;margin:0 auto;padding:0 16px}
+
+/* header */
+header{
+  position:sticky;top:0;z-index:20;
+  background:var(--ink);color:#f2efe8;
+  padding:calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  margin:0 -16px 16px;
+}
+header .wrap{max-width:540px;margin:0 auto;display:flex;align-items:baseline;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.06em}
+header .sub{font-size:11px;color:#9aa8b4;margin-left:auto;letter-spacing:.04em}
+
+/* generic */
+.card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.sec-title{font-size:13px;color:var(--ink-soft);margin:22px 0 8px;padding-left:10px;border-left:3px solid var(--ink)}
+.muted{color:var(--muted);font-size:13px}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+.btn{
+  display:block;width:100%;border:1px solid var(--ink);background:var(--ink);color:#fff;
+  padding:14px;border-radius:10px;font-weight:600;font-size:16px;
+}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.quiet{background:transparent;color:var(--ink-soft);border-color:var(--rule)}
+.btn.danger{background:transparent;color:var(--seal);border-color:var(--seal)}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+
+/* menu list */
+.menu{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.menu-item{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--rule);
+}
+.menu-item:last-child{border-bottom:0}
+.menu-item:active{background:#f0eee8}
+.menu-item .t{flex:1;min-width:0}
+.menu-item .name{font-weight:600;font-size:15px}
+.menu-item .meta{font-size:12px;color:var(--muted)}
+.menu-item .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chev{color:var(--rule);font-size:18px}
+
+/* progress bar */
+.bar{height:4px;background:#e8e5dd;border-radius:2px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--moss)}
+.bar i.mix{background:linear-gradient(90deg,var(--moss) var(--g,0%),var(--seal) var(--g,0%))}
+
+/* quiz */
+.qhead{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.tag{display:inline-block;padding:2px 8px;border:1px solid var(--rule);border-radius:999px;font-size:11px;color:var(--ink-soft);background:#fff}
+.qtext{font-size:17px;line-height:1.9;margin:6px 0 18px}
+.choice{
+  display:flex;gap:12px;width:100%;text-align:left;align-items:flex-start;
+  background:var(--card);border:1px solid var(--rule);border-radius:12px;
+  padding:14px;margin-bottom:10px;line-height:1.7;color:var(--ink);
+}
+.choice:active{background:#f0eee8}
+.choice .num{
+  flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--ink-soft);
+  display:grid;place-items:center;font-size:13px;color:var(--ink-soft);margin-top:1px;
+}
+.choice.correct{border-color:var(--moss);background:#f0f6f2}
+.choice.correct .num{background:var(--moss);border-color:var(--moss);color:#fff}
+.choice.wrong{border-color:var(--seal);background:#fbf0ef}
+.choice.wrong .num{background:var(--seal);border-color:var(--seal);color:#fff}
+.choice[disabled]{opacity:1}
+.verdict{font-weight:700;font-size:15px;margin-bottom:6px}
+.verdict.ok{color:var(--moss)}
+.verdict.ng{color:var(--seal)}
+.exp{background:#fffdf7;border:1px solid var(--rule);border-left:3px solid var(--gold);border-radius:8px;padding:14px;font-size:14.5px;line-height:1.85}
+
+/* stats */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:14px}
+.stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:12px;color:var(--muted)}
+
+/* nav */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(246,245,241,.94);backdrop-filter:blur(12px);
+  border-top:1px solid var(--rule);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav .wrap{max-width:540px;margin:0 auto;display:flex}
+nav button{
+  flex:1;background:none;border:0;padding:10px 0 12px;color:var(--muted);font-size:11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+nav button .ic{font-size:19px;line-height:1}
+nav button.on{color:var(--ink);font-weight:600}
+
+textarea{width:100%;min-height:150px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  border:1px solid var(--rule);border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
+.hide{display:none}
+.center{text-align:center}
+.empty{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px}
+
+/* install / update bars */
+.bar-note{
+  position:fixed;left:10px;right:10px;z-index:40;
+  bottom:calc(84px + env(safe-area-inset-bottom, 0px));
+  max-width:520px;margin:0 auto;
+  background:var(--ink);color:#f2efe8;border-radius:12px;
+  padding:12px 14px;font-size:13.5px;line-height:1.6;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 6px 20px rgba(20,32,43,.22);
+}
+.bar-note .x{flex:none;background:none;border:0;color:#9aa8b4;font-size:18px;padding:0 2px;line-height:1}
+.bar-note .go{flex:none;background:#f2efe8;color:var(--ink);border:0;border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1 class="mincho">宅建士　過去問演習</h1>
+    <span class="sub" id="hdr-sub"></span>
+  </div>
+</header>
+
+<div id="app"></div>
+
+<nav>
+  <div class="wrap">
+    <button data-tab="home" class="on"><span class="ic">✎</span>学習</button>
+    <button data-tab="stats"><span class="ic">▦</span>記録</button>
+    <button data-tab="data"><span class="ic">⇅</span>データ</button>
+  </div>
+</nav>
+
+<script>
+/* ============================================================
+   宅建士 過去問演習アプリ
+   - 単体HTMLで完結。オフライン動作。
+   - 収録問題は学習用のオリジナル演習問題です。
+     実際の過去問は「データ」タブからJSONで追加してください。
+   ============================================================ */
+
+/* ---------- ストレージ（localStorage優先 / 失敗時はメモリ） ---------- */
+const Store = (() => {
+  let ok = true, mem = {};
+  try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); } catch(e){ ok = false; }
+  return {
+    get(k, d){ try{ const v = ok ? localStorage.getItem(k) : mem[k]; return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+    set(k, v){ const s = JSON.stringify(v); try{ ok ? localStorage.setItem(k,s) : (mem[k]=s); }catch(e){ mem[k]=s; } }
+  };
+})();
+
+const CATS = ['権利関係','宅建業法','法令上の制限','税・その他'];
+
+/* ---------- 収録問題（オリジナル演習問題 36問） ---------- */
+const BUILTIN = [
+/* ===== 権利関係 ===== */
+{id:"B-K01",y:"演習",n:1,c:"権利関係",t:"制限行為能力者",
+ q:"未成年者Aが、法定代理人の同意を得ずに行った次の行為のうち、取り消すことができないものはどれか。",
+ ch:["Aが所有する土地を第三者に売却する契約","Aが第三者から無償で土地の贈与を受ける契約","Aが第三者から金銭を借り入れる契約","Aが所有する建物を第三者に賃貸する契約"],
+ a:1,
+ e:"単に権利を得、又は義務を免れる法律行為は、法定代理人の同意がなくても取り消すことができない（民法5条1項ただし書）。負担のない贈与を受ける行為はこれに当たる。他の3つはいずれも義務を負う行為であり、同意なしに行えば取り消すことができる。"},
+{id:"B-K02",y:"演習",n:2,c:"権利関係",t:"意思表示（錯誤）",
+ q:"錯誤による意思表示に関する次の記述のうち、民法の規定によれば正しいものはどれか。",
+ ch:["錯誤による意思表示は無効であり、誰でもその無効を主張できる","法律行為の目的及び取引上の社会通念に照らして重要な錯誤があれば、表意者はその意思表示を取り消すことができる","表意者に重大な過失があっても、表意者は常に取消しを主張できる","動機の錯誤は、動機が表示されていたか否かにかかわらず一切考慮されない"],
+ a:1,
+ e:"平成29年改正民法により、錯誤の効果は無効から取消しに変更された（95条1項）。取消しが認められるのは、法律行為の目的及び取引上の社会通念に照らして重要な錯誤がある場合である。表意者に重過失があるときは、相手方が悪意・重過失であった場合等を除き取消しできない（95条3項）。動機の錯誤は、その事情が法律行為の基礎とされていることが表示されていたときに限り取消しの対象となる（95条2項）。"},
+{id:"B-K03",y:"演習",n:3,c:"権利関係",t:"代理（無権代理）",
+ q:"Aの代理人と称するBが、代理権がないのにAを代理してCと売買契約を締結した。この場合に関する次の記述のうち、誤っているものはどれか。",
+ ch:["Cは、Aに対し相当の期間を定めて追認するかどうかを催告することができ、Aが期間内に確答しないときは追認を拒絶したものとみなされる","Cが契約時に代理権のないことを知らなかった場合、Aが追認しない間は契約を取り消すことができる","Aが追認した場合、契約の効力は原則として契約の時にさかのぼって生じる","Cが契約時に代理権のないことを知っていた場合でも、CはAに対し催告をすることができない"],
+ a:3,
+ e:"催告権（民法114条）は、相手方が悪意であっても行使できる。無権代理人と契約した相手方に認められる権利のうち、善意であることが要件となるのは取消権（115条）である。追認があれば効力は契約時にさかのぼって生じる（116条）。"},
+{id:"B-K04",y:"演習",n:4,c:"権利関係",t:"取得時効",
+ q:"所有権の取得時効に関する次の記述のうち、民法の規定によれば正しいものはどれか。",
+ ch:["所有の意思をもって平穏かつ公然に他人の物を占有した者は、善意無過失であれば5年で所有権を取得する","占有開始時に善意無過失であれば、その後に悪意となっても10年の時効期間で足りる","賃借人として占有を継続した者も、20年経過すれば所有権を時効取得する","占有者が占有を承継した場合、前の占有者の占有期間を併せて主張することはできない"],
+ a:1,
+ e:"善意無過失の要件は占有開始の時点で判断され、その後に悪意になっても10年で取得時効が完成する（民法162条2項、判例）。善意無過失でない場合は20年（同条1項）。賃借人の占有は「所有の意思」を欠く他主占有であり、原則として時効取得できない。占有の承継人は自己の占有のみを主張することも、前主の占有を併せて主張することもできる（187条）。"},
+{id:"B-K05",y:"演習",n:5,c:"権利関係",t:"不動産物権変動",
+ q:"不動産の物権変動の対抗要件に関する次の記述のうち、判例によれば誤っているものはどれか。",
+ ch:["同一の不動産について二重に売買がなされた場合、第二の買主が単なる悪意であっても、先に登記を備えれば所有権を第一の買主に対抗できる","不法占拠者に対しては、登記がなくても所有権を主張して明渡しを請求できる","背信的悪意者に対しては、登記がなくても所有権を対抗できる","取消し前の第三者に対しては、登記の有無にかかわらず常に取消しを対抗できる"],
+ a:3,
+ e:"詐欺による取消しの場合、取消し前の善意でかつ過失がない第三者には取消しを対抗できない（民法96条3項）。したがって「常に対抗できる」とする記述は誤り。単純悪意者は民法177条の第三者に当たるが、背信的悪意者や不法占拠者は同条の第三者に当たらない。"},
+{id:"B-K06",y:"演習",n:6,c:"権利関係",t:"抵当権",
+ q:"抵当権の効力に関する次の記述のうち、民法の規定及び判例によれば正しいものはどれか。",
+ ch:["抵当権の効力は、抵当地の上に存する建物にも当然に及ぶ","抵当権設定当時から存在する従物には、抵当権の効力が及ぶ","抵当不動産の果実には、被担保債権に不履行があった場合でも抵当権の効力は及ばない","抵当権は、目的物の占有を抵当権者に移転することを効力発生要件とする"],
+ a:1,
+ e:"抵当権の効力は付加一体物に及び（民法370条）、設定当時に存在した従物にも及ぶとするのが判例である。抵当地の上の建物には効力は及ばない（370条本文かっこ書）。果実については、被担保債権に不履行があった後に生じたものに効力が及ぶ（371条）。抵当権は非占有担保であり、占有移転は要件ではない。"},
+{id:"B-K07",y:"演習",n:7,c:"権利関係",t:"連帯債務・保証",
+ q:"保証債務に関する次の記述のうち、民法の規定によれば誤っているものはどれか。",
+ ch:["保証契約は、書面又は電磁的記録でしなければ効力を生じない","連帯保証人は、催告の抗弁権及び検索の抗弁権を有しない","保証人が主たる債務者の委託を受けずに保証をすることはできない","主たる債務の目的又は態様が保証契約後に加重されても、保証人の負担は加重されない"],
+ a:2,
+ e:"保証は主たる債務者の委託がなくても、また主たる債務者の意思に反していても成立する（民法462条参照）。保証契約は要式行為であり書面等が必要（446条2項・3項）。連帯保証人には催告・検索の抗弁権がない（454条）。保証契約後の主債務の加重は保証人の負担に影響しない（448条2項）。"},
+{id:"B-K08",y:"演習",n:8,c:"権利関係",t:"賃貸借（敷金）",
+ q:"建物賃貸借の敷金に関する次の記述のうち、民法の規定及び判例によれば正しいものはどれか。",
+ ch:["賃借人は、賃貸借契約の存続中に、敷金をもって未払賃料に充当することを賃貸人に請求できる","賃貸人は、賃貸借が終了し賃借物の返還を受けたときに、敷金から未払債務を控除した残額を返還すべき義務を負う","賃貸人が建物を第三者に譲渡した場合でも、敷金関係は当然には新賃貸人に承継されない","賃借人が適法に賃借権を譲渡した場合、敷金関係は当然に新賃借人に承継される"],
+ a:1,
+ e:"敷金返還債務は、賃貸借が終了し、かつ賃貸物の返還を受けた時に発生する（民法622条の2第1項1号、明渡時説）。賃貸人は敷金を未払賃料に充当できるが、賃借人の側から充当を請求することはできない（同条2項）。賃貸人たる地位が移転すれば敷金関係も新賃貸人に承継されるが、賃借権が譲渡された場合は原則として新賃借人には承継されない。"},
+{id:"B-K09",y:"演習",n:9,c:"権利関係",t:"借地借家法（借家）",
+ q:"建物賃貸借（借地借家法の適用があるもの）に関する次の記述のうち、正しいものはどれか。",
+ ch:["期間を1年未満と定めた建物賃貸借は、期間の定めがない賃貸借とみなされる","定期建物賃貸借は、公正証書によってしなければ効力を生じない","期間の定めのある建物賃貸借において、賃貸人が更新を拒絶するには正当の事由は不要である","期間の定めのない建物賃貸借において、賃借人からの解約申入れの日から6か月経過で契約は終了する"],
+ a:0,
+ e:"期間を1年未満とする建物賃貸借は、期間の定めがない建物賃貸借とみなされる（借地借家法29条1項）。定期建物賃貸借は公正証書「等の書面」によればよく、公正証書に限られない（38条1項）。賃貸人からの更新拒絶には正当事由が必要（28条）。賃借人からの解約申入れは3か月で終了する（民法617条1項2号）。"},
+{id:"B-K10",y:"演習",n:10,c:"権利関係",t:"相続",
+ q:"Aが死亡し、相続人が配偶者B、子C及び子Dの3名である場合の法定相続分として正しいものはどれか。なお、遺言はないものとする。",
+ ch:["B 3分の1、C 3分の1、D 3分の1","B 2分の1、C 4分の1、D 4分の1","B 3分の2、C 6分の1、D 6分の1","B 4分の1、C 8分の3、D 8分の3"],
+ a:1,
+ e:"配偶者と子が相続人である場合、法定相続分は配偶者2分の1、子2分の1であり、子が複数のときは子の相続分を均等に分ける（民法900条1号・4号）。したがってB=1/2、C=D=1/4となる。なお配偶者と直系尊属なら2/3対1/3、配偶者と兄弟姉妹なら3/4対1/4である。"},
+{id:"B-K11",y:"演習",n:11,c:"権利関係",t:"共有",
+ q:"A、B、Cが持分各3分の1で建物を共有している場合に関する次の記述のうち、民法の規定によれば正しいものはどれか。",
+ ch:["共有物の保存行為は、共有者全員の同意がなければ行うことができない","共有物の管理に関する事項は、各共有者の持分の価格の過半数で決する","共有物の変更（形状又は効用の著しい変更を伴うもの）は、持分の過半数で決することができる","各共有者は、5年を超えて共有物の分割をしない旨の契約をすることができない場合がある"],
+ a:1,
+ e:"共有物の管理に関する事項は、持分の価格の過半数で決する（民法252条1項）。保存行為は各共有者が単独でできる（同条5項）。形状又は効用の著しい変更を伴う変更行為は共有者全員の同意が必要（251条1項）。分割禁止特約は5年以内であれば有効で、更新も可能（256条）。"},
+{id:"B-K12",y:"演習",n:12,c:"権利関係",t:"不法行為・工作物責任",
+ q:"土地の工作物の設置又は保存に瑕疵があることによって他人に損害が生じた場合の責任に関する次の記述のうち、民法の規定によれば正しいものはどれか。",
+ ch:["占有者は、損害の発生を防止するのに必要な注意をしたときでも責任を免れない","占有者が必要な注意をしたときは、所有者が損害を賠償しなければならない","所有者は、必要な注意をしたことを証明すれば責任を免れる","被害者は、常に所有者に対してのみ賠償を請求できる"],
+ a:1,
+ e:"工作物責任では、第一次的に占有者が責任を負うが、占有者が損害の発生を防止するのに必要な注意をしたときは、所有者が賠償責任を負う（民法717条1項）。所有者の責任は無過失責任であり、注意を尽くしたことを理由に免れることはできない。"},
+
+/* ===== 宅建業法 ===== */
+{id:"B-G01",y:"演習",n:13,c:"宅建業法",t:"免許",
+ q:"宅地建物取引業の免許に関する次の記述のうち、宅地建物取引業法の規定によれば正しいものはどれか。",
+ ch:["東京都と神奈川県に事務所を設置して宅建業を営もうとする者は、いずれかの都県知事の免許を受ければよい","免許の有効期間は3年であり、更新を受けなければ効力を失う","自ら所有する建物を不特定多数の者に反復継続して賃貸する行為には、免許は不要である","免許換えが必要な場合に免許換えを怠っても、従前の免許は有効に存続する"],
+ a:2,
+ e:"自ら貸借を行う行為は宅地建物取引業に該当せず、免許は不要である。2以上の都道府県に事務所を設置する場合は国土交通大臣免許が必要（法3条1項）。免許の有効期間は5年（同条2項）。免許換えを怠った場合は免許取消事由となる（66条1項5号）。"},
+{id:"B-G02",y:"演習",n:14,c:"宅建業法",t:"宅地建物取引士",
+ q:"宅地建物取引士に関する次の記述のうち、正しいものはどれか。",
+ ch:["宅地建物取引士の登録の有効期間は5年であり、更新が必要である","試験合格者が登録を受けるには、原則として2年以上の実務経験又は登録実務講習の修了が必要である","宅地建物取引士証の有効期間は10年である","重要事項の説明を行う際、相手方から請求がなければ宅地建物取引士証を提示する必要はない"],
+ a:1,
+ e:"登録には原則として2年以上の実務経験、又は登録実務講習の修了が必要である（法18条1項、規則13条の15）。登録そのものに有効期間はなく、消除されない限り効力を有する。宅建士証の有効期間は5年（22条の2第3項）。重要事項説明の際は、請求がなくても必ず宅建士証を提示しなければならない（35条4項）。"},
+{id:"B-G03",y:"演習",n:15,c:"宅建業法",t:"営業保証金",
+ q:"営業保証金に関する次の記述のうち、宅地建物取引業法の規定によれば正しいものはどれか。",
+ ch:["主たる事務所につき1,000万円、その他の事務所につき事務所ごとに500万円を供託する","営業保証金は金銭でのみ供託することができ、有価証券による供託は認められない","宅建業者は、免許を受けた日から直ちに事業を開始することができる","営業保証金の還付を受けられるのは、宅建業に関し取引をした者（宅建業者を含む）である"],
+ a:0,
+ e:"営業保証金の額は主たる事務所1,000万円、その他の事務所1か所につき500万円である（法25条2項、政令2条の4）。国債・地方債等の有価証券による供託も可能（25条3項）。供託し、その旨を免許権者に届け出た後でなければ事業を開始できない（25条5項）。還付請求できるのは宅建業者以外の取引の相手方に限られる（27条1項）。"},
+{id:"B-G04",y:"演習",n:16,c:"宅建業法",t:"保証協会",
+ q:"宅地建物取引業保証協会の社員に関する次の記述のうち、正しいものはどれか。",
+ ch:["弁済業務保証金分担金の額は、主たる事務所につき100万円、その他の事務所につき50万円である","弁済業務保証金分担金は、保証協会に加入しようとする日までに金銭又は有価証券で納付する","社員となった宅建業者は、営業保証金を供託する必要がない","保証協会の社員は、同時に他の保証協会の社員となることができる"],
+ a:2,
+ e:"保証協会の社員となった宅建業者は、営業保証金の供託を要しない（法64条の13）。分担金の額は主たる事務所60万円、その他の事務所30万円（政令7条）。分担金は金銭に限り納付する（64条の9第1項）。社員は他の保証協会の社員となることはできない（64条の4第1項）。"},
+{id:"B-G05",y:"演習",n:17,c:"宅建業法",t:"媒介契約",
+ q:"宅建業者Aが、B所有の宅地の売却について、Bと専任媒介契約を締結した場合に関する次の記述のうち、正しいものはどれか。",
+ ch:["契約の有効期間は6か月を超えることができない","Aは、Bに対し2週間に1回以上、業務の処理状況を報告しなければならない","Aは、契約締結の日から5日以内（休業日を除く）に指定流通機構へ登録しなければならない","Bが自ら発見した相手方と直接契約を締結することは禁止される"],
+ a:1,
+ e:"専任媒介契約では2週間に1回以上の報告義務がある（法34条の2第9項）。有効期間は3か月が上限（同条3項）。指定流通機構への登録は休業日を除き7日以内（規則15条の10）。専属専任媒介契約では報告は1週間に1回以上、登録は5日以内となる。自己発見取引を禁止できるのは専属専任媒介契約である。"},
+{id:"B-G06",y:"演習",n:18,c:"宅建業法",t:"重要事項の説明（35条）",
+ q:"重要事項の説明に関する次の記述のうち、宅地建物取引業法の規定によれば誤っているものはどれか。",
+ ch:["重要事項の説明は、契約が成立するまでの間に行わなければならない","重要事項説明書には、宅地建物取引士が記名しなければならない","説明の相手方が宅建業者である場合、書面の交付を省略することができる","貸借の契約においても、飲用水・電気・ガスの供給施設の整備状況は説明事項である"],
+ a:2,
+ e:"相手方が宅建業者である場合、35条書面の「説明」は省略できるが、書面の交付自体は省略できない（法35条6項）。説明は契約成立前に行う必要があり、書面には宅建士の記名が必要である。ライフラインの整備状況は売買・貸借を問わず説明事項である。"},
+{id:"B-G07",y:"演習",n:19,c:"宅建業法",t:"37条書面",
+ q:"37条書面に関する次の記述のうち、正しいものはどれか。",
+ ch:["37条書面は、契約が成立する前に交付しなければならない","37条書面の内容は、宅地建物取引士が説明しなければならない","代金以外の金銭の授受に関する定めがあるときは、その額・授受の時期及び目的を記載しなければならない","媒介により契約が成立した場合、37条書面は依頼者の一方にのみ交付すればよい"],
+ a:2,
+ e:"代金以外の金銭の授受に関する定めがあるときは、その額、授受の時期及び目的が必要的記載事項である（法37条1項6号）。37条書面は契約成立後遅滞なく交付し、宅建士の記名は必要だが説明義務はない。媒介の場合は契約の両当事者に交付する。"},
+{id:"B-G08",y:"演習",n:20,c:"宅建業法",t:"クーリング・オフ",
+ q:"宅建業者Aが自ら売主となる宅地の売買契約におけるクーリング・オフに関する次の記述のうち、正しいものはどれか。なお、買主は宅建業者ではない。",
+ ch:["買主が自ら申し出た自宅において買受けの申込みをした場合、クーリング・オフはできない","クーリング・オフができる旨を書面で告げられた日から10日を経過するとできなくなる","買主が代金の一部を支払っていれば、物件の引渡しを受けていなくてもクーリング・オフはできない","クーリング・オフによる解除の場合、Aは買主に対し損害賠償を請求することができる"],
+ a:0,
+ e:"買主が自ら申し出た場合の自宅又は勤務先は「事務所等」として扱われ、クーリング・オフの適用がない（規則16条の5第2号）。書面告知の日から起算して8日を経過するとできなくなる（法37条の2第1項1号）。宅地建物の引渡しを受け、かつ代金全額を支払った場合にできなくなる（同項2号）ため、一部支払のみでは可能。解除に伴う損害賠償・違約金の請求はできない（同条3項）。"},
+{id:"B-G09",y:"演習",n:21,c:"宅建業法",t:"手付金等の保全措置",
+ q:"宅建業者Aが自ら売主となり、宅建業者でないBに建築工事完了前の建物を代金4,000万円で売却する場合、Aが保全措置を講じずに受領できる手付金等の額の上限として正しいものはどれか。",
+ ch:["200万円","400万円","1,000万円","制限はない"],
+ a:0,
+ e:"工事完了前（未完成物件）の場合、代金の5％以下かつ1,000万円以下であれば保全措置は不要である（法41条1項ただし書、規則16条の6等）。4,000万円×5％＝200万円が上限となる。完成物件の場合は代金の10％以下かつ1,000万円以下が基準となる。"},
+{id:"B-G10",y:"演習",n:22,c:"宅建業法",t:"報酬額の制限",
+ q:"宅建業者Aが売主Bと買主Cの双方から媒介の依頼を受け、代金3,000万円（消費税を含まない土地）の売買契約を成立させた。Aが受領できる報酬の上限額として正しいものはどれか。なお、Aは消費税の課税事業者であり、特別の依頼による費用はないものとする。",
+ ch:["96万円","105万6,000円","211万2,000円","192万円"],
+ a:2,
+ e:"取引価額400万円超の場合、一方から受領できる報酬の上限は「代金額×3％＋6万円」に消費税10％を加えた額である。3,000万円×3％＋6万円＝96万円、これに1.1を乗じて105万6,000円。双方から媒介を受けているので合計211万2,000円が上限となる。"},
+{id:"B-G11",y:"演習",n:23,c:"宅建業法",t:"広告の規制",
+ q:"宅地建物取引業者の広告に関する次の記述のうち、誤っているものはどれか。",
+ ch:["未完成の宅地建物については、開発許可や建築確認等の処分があった後でなければ広告をしてはならない","広告をするときは、自己が契約の当事者となるか、代理・媒介のいずれであるかの別（取引態様）を明示しなければならない","誇大広告をしても、実際に被害が発生しなければ監督処分の対象とならない","おとり広告は、取引の相手方を誘引する目的があれば誇大広告等の禁止に違反しうる"],
+ a:2,
+ e:"誇大広告等の禁止（法32条）は、実際に損害が発生したかどうかを問わず、広告を行った時点で違反となり、監督処分や罰則の対象となる。広告開始時期の制限（33条）、取引態様の明示（34条）はいずれも正しい。"},
+{id:"B-G12",y:"演習",n:24,c:"宅建業法",t:"監督処分",
+ q:"宅地建物取引業者に対する監督処分に関する次の記述のうち、正しいものはどれか。",
+ ch:["業務停止処分の期間は、2年以内で定められる","国土交通大臣免許の業者に対しては、その業者が業務を行う区域の都道府県知事も指示処分を行うことができる","免許取消処分は、免許権者以外の都道府県知事も行うことができる","業務停止事由に該当しても、情状が特に重い場合に免許を取り消すことはできない"],
+ a:1,
+ e:"業務地の都道府県知事は、大臣免許・他県知事免許の業者に対しても、その管轄区域内における業務に関し指示処分及び業務停止処分を行うことができる（法65条3項・4項）。業務停止は1年以内（同条2項柱書）。免許取消しは免許権者のみが行える（66条）。業務停止事由に該当し情状が特に重いときは免許取消しとなる（66条1項9号）。"},
+
+/* ===== 法令上の制限 ===== */
+{id:"B-H01",y:"演習",n:25,c:"法令上の制限",t:"都市計画法（開発許可）",
+ q:"開発許可に関する次の記述のうち、都市計画法の規定によれば正しいものはどれか。なお、条例による特段の定めはないものとする。",
+ ch:["市街化区域内において行う1,500㎡の開発行為は、常に許可が不要である","市街化調整区域内においては、開発行為の規模にかかわらず原則として許可が必要である","区域区分が定められていない都市計画区域内で行う2,000㎡の開発行為は許可が必要である","都市計画区域及び準都市計画区域外において行う5,000㎡の開発行為は許可が必要である"],
+ a:1,
+ e:"市街化調整区域では規模による例外がなく、原則としてすべての開発行為に許可が必要である。市街化区域は1,000㎡以上（三大都市圏の一定区域は500㎡以上）で許可が必要。非線引き都市計画区域・準都市計画区域は3,000㎡以上、都市計画区域等の外は1ha（10,000㎡）以上で許可が必要となる。"},
+{id:"B-H02",y:"演習",n:26,c:"法令上の制限",t:"建築基準法（建蔽率）",
+ q:"建築基準法上の建蔽率の緩和に関する次の記述のうち、正しいものはどれか。",
+ ch:["特定行政庁が指定する角地にある建築物は、建蔽率が10分の1加算される","防火地域内にある耐火建築物は、建蔽率の制限が常に適用されない","準防火地域内の建築物には、建蔽率の緩和は一切認められない","建蔽率の限度が10分の8とされている地域では、いかなる場合も緩和されない"],
+ a:0,
+ e:"特定行政庁が指定する角地等では建蔽率が1/10加算される（建築基準法53条3項2号）。防火地域内の耐火建築物等も原則1/10加算され、建蔽率の限度が8/10の地域で防火地域内の耐火建築物等である場合に限り制限が適用されない（同条6項1号）。準防火地域内の耐火建築物・準耐火建築物等にも1/10の緩和がある。"},
+{id:"B-H03",y:"演習",n:27,c:"法令上の制限",t:"建築基準法（用途制限）",
+ q:"建築基準法の用途規制に関する次の記述のうち、正しいものはどれか。なお、特定行政庁の許可は考慮しない。",
+ ch:["工業専用地域内には、住宅を建築することができない","第一種低層住居専用地域内には、小学校を建築することができない","工業地域内には、住宅を建築することができない","near第二種低層住居専用地域内には、診療所を建築することができない"],
+ a:0,
+ e:"住宅を建築できないのは工業専用地域のみである。工業地域には住宅を建てられる。小学校は工業地域・工業専用地域以外で建築可能であり、第一種低層住居専用地域でも建築できる。診療所はすべての用途地域で建築可能である。"},
+{id:"B-H04",y:"演習",n:28,c:"法令上の制限",t:"国土利用計画法（事後届出）",
+ q:"国土利用計画法の事後届出に関する次の記述のうち、正しいものはどれか。",
+ ch:["市街化区域内において3,000㎡の土地の売買契約を締結した場合、事後届出が必要である","事後届出は、契約締結の日から起算して3週間以内に行わなければならない","贈与により土地を取得した場合も、面積要件を満たせば事後届出が必要である","事後届出が必要なのは、当事者双方である"],
+ a:0,
+ e:"市街化区域では2,000㎡以上で事後届出が必要であるため、3,000㎡は届出を要する（法23条2項1号）。届出期限は契約締結日から起算して2週間以内。対価性のない贈与は「土地売買等の契約」に当たらず届出不要。届出義務者は権利取得者（買主）である。なお市街化調整区域・非線引き区域は5,000㎡以上、都市計画区域外は10,000㎡以上が基準。"},
+{id:"B-H05",y:"演習",n:29,c:"法令上の制限",t:"農地法",
+ q:"農地法に関する次の記述のうち、正しいものはどれか。",
+ ch:["農地を農地以外のものに転用する場合、原則として農業委員会の許可が必要である","市街化区域内の農地を転用する場合、あらかじめ農業委員会に届け出れば都道府県知事等の許可は不要である","農地を農地のまま売買する場合、農地法第5条の許可が必要である","相続により農地を取得した場合、農地法第3条の許可を受けなければならない"],
+ a:1,
+ e:"市街化区域内の農地については、あらかじめ農業委員会に届け出れば4条・5条の許可は不要である（農地法4条1項7号、5条1項6号）。転用（4条）・転用目的の権利移動（5条）は原則として都道府県知事等の許可を要する。農地のままの権利移動は3条許可（農業委員会）。相続による取得は3条許可不要だが、農業委員会への届出が必要である。"},
+{id:"B-H06",y:"演習",n:30,c:"法令上の制限",t:"宅地造成及び特定盛土等規制法",
+ q:"宅地造成及び特定盛土等規制法に関する次の記述のうち、正しいものはどれか。",
+ ch:["宅地造成等工事規制区域は、国土交通大臣が指定する","規制区域内で宅地造成に関する工事を行う場合、工事主は原則として都道府県知事の許可を受けなければならない","許可を受けた工事が完了しても、都道府県知事の検査を受ける必要はない","規制区域の指定前に着手していた工事についても、改めて許可を受けなければならない"],
+ a:1,
+ e:"宅地造成等工事規制区域内で一定規模以上の宅地造成等に関する工事を行う場合、工事主はあらかじめ都道府県知事（指定都市等ではその長）の許可を受けなければならない。区域の指定は都道府県知事が行う。工事完了後は知事の完了検査を受ける必要がある。区域指定の際にすでに着手している工事については、指定日から21日以内に知事へ届け出れば足りる。"},
+
+/* ===== 税・その他 ===== */
+{id:"B-Z01",y:"演習",n:31,c:"税・その他",t:"不動産取得税",
+ q:"不動産取得税に関する次の記述のうち、正しいものはどれか。",
+ ch:["不動産取得税は国税であり、税務署が課税する","相続により不動産を取得した場合にも課税される","土地の取得に係る課税標準は、原則として固定資産課税台帳に登録された価格である","家屋の取得に係る免税点は、新築・既存を問わず一律50万円である"],
+ a:2,
+ e:"不動産取得税の課税標準は固定資産課税台帳登録価格（固定資産税評価額）が原則である。不動産取得税は道府県税であり、相続による取得は形式的移転として非課税。免税点は土地10万円、建築による家屋23万円、その他（既存住宅の売買等）の家屋12万円である。"},
+{id:"B-Z02",y:"演習",n:32,c:"税・その他",t:"印紙税",
+ q:"印紙税に関する次の記述のうち、正しいものはどれか。",
+ ch:["建物の賃貸借契約書は、記載金額のある課税文書として印紙税が課される","国と株式会社が共同で作成した契約書のうち、株式会社が保存するものは非課税である","契約金額を変更する契約書には、印紙税は課されない","印紙を貼付しなかった場合でも、契約書の効力には影響しないため過怠税は課されない"],
+ a:1,
+ e:"国等と私人が共同作成した文書のうち、私人が保存するものは国等が作成したものとみなされ非課税となる（印紙税法4条5項）。建物の賃貸借契約書は課税文書ではない（土地の賃借権設定契約書は課税文書）。契約金額の変更契約書は課税対象。印紙不貼付の場合、契約の効力に影響はないが過怠税が課される。"},
+{id:"B-Z03",y:"演習",n:33,c:"税・その他",t:"固定資産税",
+ q:"固定資産税に関する次の記述のうち、正しいものはどれか。",
+ ch:["固定資産税の納税義務者は、毎年1月1日現在の固定資産の所有者である","標準税率は2.1％である","小規模住宅用地（200㎡以下の部分）の課税標準は、価格の3分の1とされる","固定資産課税台帳を閲覧できるのは所有者に限られ、借地人・借家人は閲覧できない"],
+ a:0,
+ e:"固定資産税の納税義務者は賦課期日である1月1日現在の所有者である。標準税率は1.4％。小規模住宅用地の課税標準の特例は価格の6分の1（200㎡超の一般住宅用地は3分の1）。借地人・借家人にも当該借地・借家に係る部分について台帳の閲覧が認められている。"},
+{id:"B-Z04",y:"演習",n:34,c:"税・その他",t:"地価公示法",
+ q:"地価公示法に関する次の記述のうち、正しいものはどれか。",
+ ch:["標準地の正常な価格は、1人以上の不動産鑑定士の鑑定評価に基づき判定される","標準地の価格の判定は、毎年4月1日を基準日として行われる","土地収用法により補償金の額を算定する場合、公示価格を規準としなければならない","公示価格は、都市計画区域の内外を問わず、すべての土地について公示される"],
+ a:2,
+ e:"土地収用法等により土地を収用する場合の補償金額は、公示価格を規準として算定しなければならない（地価公示法9条）。標準地の価格は2人以上の不動産鑑定士の鑑定評価に基づき判定され（2条1項）、基準日は毎年1月1日である。標準地は公示区域内から選定される。"},
+{id:"B-Z05",y:"演習",n:35,c:"税・その他",t:"不動産鑑定評価基準",
+ q:"不動産鑑定評価基準に関する次の記述のうち、正しいものはどれか。",
+ ch:["原価法は、対象不動産の再調達原価を求め、減価修正を行って積算価格を求める手法である","取引事例比較法では、投機的取引と認められる事例も広く採用すべきとされている","収益還元法は、自用の不動産には一切適用できない","特定価格とは、市場性を有しない不動産について求められる価格をいう"],
+ a:0,
+ e:"原価法は再調達原価に減価修正を施して積算価格を求める手法である。取引事例は投機的取引と認められるものを排除しなければならない。収益還元法は自用の不動産であっても賃貸を想定することにより適用できる。市場性を有しない不動産について求める価格は「特殊価格」であり、特定価格は法令等による社会的要請を背景に市場価値と乖離する場合の価格をいう。"},
+{id:"B-Z06",y:"演習",n:36,c:"税・その他",t:"景品表示法（表示規約）",
+ q:"不動産の表示に関する公正競争規約に関する次の記述のうち、正しいものはどれか。",
+ ch:["徒歩による所要時間は、道路距離80mにつき1分間を要するものとして算出する","新築とは、建築工事完了後2年未満であって、居住の用に供されたことがないものをいう","「新設予定の駅」は、表示することが一切できない","建物の面積は、専有面積・延べ面積を問わず、すべて壁芯計算による"],
+ a:0,
+ e:"徒歩所要時間は道路距離80mにつき1分間を要するものとして算出し、1分未満の端数は切り上げる。「新築」は建築後1年未満かつ未使用のものをいう。新設予定の駅等は、その路線の運行主体が公表したものであれば、新設予定時期を明示して表示できる。マンションの専有面積は内法（うちのり）計算による。"}
+];
+
+/* 誤字修正 */
+BUILTIN.forEach(q => q.ch = q.ch.map(c => c.replace(/^near/,'')));
+
+/* ---------- データ層 ---------- */
+let QS = [];                       // 全問題
+let PR = Store.get('takken.progress', {});   // 進捗 {id:{c,w,last,ts}}
+let session = null;                // 演習セッション
+let tab = 'home';
+let view = {name:'home'};
+
+function loadQuestions(){
+  const custom = Store.get('takken.custom', []);
+  const map = new Map();
+  BUILTIN.forEach(q => map.set(q.id, q));
+  custom.forEach(q => map.set(q.id, q));
+  QS = [...map.values()];
+}
+function saveProgress(){ Store.set('takken.progress', PR); }
+
+function done(id){ return !!PR[id]; }
+function wrongNow(id){ return PR[id] && PR[id].last === 0; }
+function years(){
+  const s = new Map();
+  QS.forEach(q => s.set(q.y, (s.get(q.y)||0)+1));
+  return [...s.keys()].sort((a,b)=> a==='演習'?1 : b==='演習'?-1 : b.localeCompare(a,'ja'));
+}
+
+/* ---------- ユーティリティ ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ---------- 画面：ホーム ---------- */
+function renderHome(){
+  const total = QS.length;
+  const solved = QS.filter(q=>done(q.id)).length;
+  const wrongs = QS.filter(q=>wrongNow(q.id)).length;
+  const fresh  = total - solved;
+
+  let h = `
+  <div class="card">
+    <div style="display:flex;align-items:flex-end;gap:12px">
+      <div><div style="font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums">${solved}<span style="font-size:16px;color:var(--muted);font-weight:400">/${total}</span></div>
+      <div class="muted" style="margin-top:4px">解答済みの問題</div></div>
+    </div>
+    <div class="bar" style="margin-top:12px"><i style="width:${total?solved/total*100:0}%"></i></div>
+  </div>
+
+  <div class="sec-title">まとめて解く</div>
+  <div class="menu">
+    <button class="menu-item" onclick="start(pickWrong(),'間違えた問題')">
+      <span class="t"><span class="name" style="color:var(--seal)">間違えた問題だけ解き直す</span>
+      <span class="meta">最後の解答が不正解だった問題</span></span>
+      <span class="n">${wrongs}問</span><span class="chev">›</span></button>
+    <button class="menu-item" onclick="start(pickFresh(),'未着手の問題')">
+      <span class="t"><span class="name">まだ解いていない問題</span>
+      <span class="meta">チェックのついていない問題</span></span>
+      <span class="n">${fresh}問</span><span class="chev">›</span></button>
+    <button class="menu-item" onclick="start(shuffle(QS).slice(0,10),'ランダム10問')">
+      <span class="t"><span class="name">ランダム10問</span>
+      <span class="meta">全分野から出題</span></span>
+      <span class="chev">›</span></button>
+  </div>
+
+  <div class="sec-title">分野から選ぶ</div>
+  <div class="menu">`;
+
+  CATS.forEach(c => {
+    const qs = QS.filter(q=>q.c===c);
+    const s = qs.filter(q=>done(q.id)).length;
+    const w = qs.filter(q=>wrongNow(q.id)).length;
+    const pct = qs.length ? s/qs.length*100 : 0;
+    h += `<button class="menu-item" onclick="openList('cat',${JSON.stringify(c)})" ${qs.length?'':'disabled'}>
+      <span class="t"><span class="name">${c}</span>
+        <span class="meta">${s}/${qs.length}問 解答済み${w?` ・ 誤答${w}`:''}</span>
+        <span class="bar"><i style="width:${pct}%"></i></span></span>
+      <span class="chev">›</span></button>`;
+  });
+  h += `</div>
+
+  <div class="sec-title">年度から選ぶ</div><div class="menu">`;
+  const ys = years();
+  if(!ys.length){ h += `<div class="empty">問題がありません</div>`; }
+  ys.forEach(y=>{
+    const qs = QS.filter(q=>q.y===y);
+    const s = qs.filter(q=>done(q.id)).length;
+    h += `<button class="menu-item" onclick="openList('year',${JSON.stringify(y)})">
+      <span class="t"><span class="name">${y==='演習'?'収録演習問題':y}</span>
+      <span class="meta">${s}/${qs.length}問 解答済み</span></span>
+      <span class="chev">›</span></button>`;
+  });
+  h += `</div>
+  <p class="muted" style="margin:18px 0 8px">年度別の過去問は「データ」タブから追加できます。</p>`;
+  return h;
+}
+
+/* ---------- 画面：一覧 ---------- */
+function renderList(){
+  const {kind, key} = view;
+  const qs = QS.filter(q => kind==='cat' ? q.c===key : q.y===key);
+  const title = kind==='cat' ? key : (key==='演習'?'収録演習問題':key);
+  const w = qs.filter(q=>wrongNow(q.id)).length;
+  let h = `
+  <button class="btn quiet" style="width:auto;padding:8px 14px;margin-bottom:14px" onclick="go('home')">‹ 戻る</button>
+  <h2 class="mincho" style="font-size:21px;margin:0 0 4px">${esc(title)}</h2>
+  <p class="muted" style="margin:0 0 14px">全${qs.length}問 ・ 解答済み${qs.filter(q=>done(q.id)).length}問</p>
+  <div class="row" style="margin-bottom:16px">
+    <button class="btn" onclick='start(${JSON.stringify(qs.map(q=>q.id))},${JSON.stringify(title)})'>順番に解く</button>
+    <button class="btn ghost" onclick='start(${JSON.stringify(qs.map(q=>q.id))},${JSON.stringify(title)},true)'>シャッフル</button>
+  </div>`;
+  if(w) h += `<button class="btn danger" style="margin-bottom:16px" onclick='start(${JSON.stringify(qs.filter(q=>wrongNow(q.id)).map(q=>q.id))},${JSON.stringify(title+"（誤答）")})'>この分野の間違えた${w}問を解き直す</button>`;
+
+  h += `<div class="menu">`;
+  qs.forEach(q=>{
+    const p = PR[q.id];
+    const mark = !p ? '<span style="color:var(--rule)">○</span>'
+      : p.last ? '<span style="color:var(--moss)">✓</span>'
+               : '<span style="color:var(--seal)">✕</span>';
+    h += `<button class="menu-item" onclick='start([${JSON.stringify(q.id)}],${JSON.stringify(title)})'>
+      <span style="width:20px;text-align:center;font-size:15px">${mark}</span>
+      <span class="t"><span class="name" style="font-weight:500;font-size:14px">${esc(q.t||q.q.slice(0,22))}</span>
+      <span class="meta">${q.y==='演習'?'演習':q.y} 問${q.n}${p?` ・ 正${p.c}／誤${p.w}`:''}</span></span>
+      <span class="chev">›</span></button>`;
+  });
+  h += `</div>`;
+  return h;
+}
+
+/* ---------- 演習セッション ---------- */
+function pickWrong(){ return QS.filter(q=>wrongNow(q.id)).map(q=>q.id); }
+function pickFresh(){ return QS.filter(q=>!done(q.id)).map(q=>q.id); }
+
+function start(ids, label, sh){
+  ids = ids.map(x => typeof x === 'string' ? x : x.id);
+  if(!ids.length){ alert('該当する問題がありません。'); return; }
+  if(sh) ids = shuffle(ids);
+  session = {ids, i:0, label, ans:[], picked:null};
+  view = {name:'quiz'}; render(); window.scrollTo(0,0);
+}
+
+function answer(k){
+  if(session.picked !== null) return;
+  const q = QS.find(x=>x.id===session.ids[session.i]);
+  const ok = k === q.a;
+  session.picked = k;
+  session.ans.push({id:q.id, ok});
+  const p = PR[q.id] || {c:0,w:0,last:null,ts:0};
+  ok ? p.c++ : p.w++;
+  p.last = ok ? 1 : 0; p.ts = Date.now();
+  PR[q.id] = p; saveProgress();
+  render();
+  const el = $('#feedback'); if(el) el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function next(){
+  session.picked = null;
+  session.i++;
+  if(session.i >= session.ids.length){ view = {name:'result'}; }
+  render(); window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q = QS.find(x=>x.id===session.ids[session.i]);
+  if(!q) { view={name:'result'}; return renderResult(); }
+  const picked = session.picked;
+  let h = `
+  <div class="qhead">
+    <span class="tag">${esc(q.c)}</span>
+    <span>${q.y==='演習'?'演習問題':esc(q.y)} 問${q.n}</span>
+    <span style="margin-left:auto;font-variant-numeric:tabular-nums">${session.i+1} / ${session.ids.length}</span>
+  </div>
+  <div class="bar" style="margin-bottom:16px"><i style="width:${(session.i)/session.ids.length*100}%"></i></div>
+  <div class="qtext">${esc(q.q)}</div>`;
+
+  q.ch.forEach((c,k)=>{
+    let cls = 'choice';
+    if(picked !== null){
+      if(k === q.a) cls += ' correct';
+      else if(k === picked) cls += ' wrong';
+    }
+    h += `<button class="${cls}" ${picked!==null?'disabled':''} onclick="answer(${k})">
+      <span class="num">${k+1}</span><span>${esc(c)}</span></button>`;
+  });
+
+  if(picked !== null){
+    const ok = picked === q.a;
+    h += `<div id="feedback" style="margin-top:18px">
+      <div class="verdict ${ok?'ok':'ng'}">${ok?'正解':'不正解'}　正解は肢${q.a+1}</div>
+      <div class="exp">${esc(q.e)}</div>
+      <button class="btn" style="margin-top:14px" onclick="next()">${session.i+1>=session.ids.length?'結果を見る':'次の問題へ'}</button>
+      <button class="btn quiet" style="margin-top:8px" onclick="quit()">中断してホームへ</button>
+    </div>`;
+  } else {
+    h += `<button class="btn quiet" style="margin-top:16px" onclick="quit()">中断してホームへ</button>`;
+  }
+  return h;
+}
+function quit(){ session=null; go('home'); }
+
+function renderResult(){
+  const n = session.ans.length, ok = session.ans.filter(a=>a.ok).length;
+  const rate = n ? Math.round(ok/n*100) : 0;
+  const bad = session.ans.filter(a=>!a.ok).map(a=>QS.find(q=>q.id===a.id));
+  let h = `
+  <div class="card center" style="padding:26px 16px">
+    <div class="muted">${esc(session.label)}</div>
+    <div class="mincho" style="font-size:44px;font-weight:600;line-height:1.2;margin:8px 0 2px;font-variant-numeric:tabular-nums">${ok}<span style="font-size:20px;color:var(--muted)"> / ${n}</span></div>
+    <div style="font-size:14px;color:${rate>=70?'var(--moss)':'var(--seal)'}">正答率 ${rate}％</div>
+  </div>`;
+  if(bad.length){
+    h += `<div class="sec-title">間違えた問題（${bad.length}）</div><div class="menu">`;
+    bad.forEach(q=>{
+      h += `<button class="menu-item" onclick='start([${JSON.stringify(q.id)}],"復習")'>
+        <span class="t"><span class="name" style="font-size:14px;font-weight:500">${esc(q.t||q.q.slice(0,22))}</span>
+        <span class="meta">${esc(q.c)} ・ ${q.y==='演習'?'演習':esc(q.y)} 問${q.n}</span></span>
+        <span class="chev">›</span></button>`;
+    });
+    h += `</div><button class="btn danger" style="margin-bottom:10px" onclick='start(${JSON.stringify(bad.map(q=>q.id))},"復習",true)'>この${bad.length}問をもう一度解く</button>`;
+  } else {
+    h += `<p class="center" style="color:var(--moss);margin:16px 0">全問正解です。</p>`;
+  }
+  h += `<button class="btn ghost" onclick="quit()">ホームへ戻る</button>`;
+  return h;
+}
+
+/* ---------- 画面：記録 ---------- */
+function renderStats(){
+  const total = QS.length;
+  const solved = QS.filter(q=>done(q.id)).length;
+  let c=0,w=0; Object.values(PR).forEach(p=>{c+=p.c;w+=p.w;});
+  const rate = (c+w) ? Math.round(c/(c+w)*100) : 0;
+  const wrongs = QS.filter(q=>wrongNow(q.id)).length;
+
+  let h = `
+  <div class="grid2" style="margin-bottom:12px">
+    <div class="stat"><div class="v">${solved}<span style="font-size:14px;color:var(--muted);font-weight:400">/${total}</span></div><div class="k">解答済みの問題</div></div>
+    <div class="stat"><div class="v" style="color:${rate>=70?'var(--moss)':'var(--ink)'}">${rate}<span style="font-size:15px">％</span></div><div class="k">通算正答率</div></div>
+    <div class="stat"><div class="v">${c+w}</div><div class="k">のべ解答数</div></div>
+    <div class="stat"><div class="v" style="color:var(--seal)">${wrongs}</div><div class="k">要復習の問題</div></div>
+  </div>
+  <div class="sec-title">分野別</div><div class="menu">`;
+  CATS.forEach(cat=>{
+    const qs = QS.filter(q=>q.c===cat);
+    let cc=0, ww=0;
+    qs.forEach(q=>{ const p=PR[q.id]; if(p){cc+=p.c; ww+=p.w;} });
+    const r = (cc+ww)? Math.round(cc/(cc+ww)*100) : null;
+    const s = qs.filter(q=>done(q.id)).length;
+    h += `<div class="menu-item" style="cursor:default">
+      <span class="t"><span class="name">${cat}</span>
+        <span class="meta">${s}/${qs.length}問 解答済み ・ 正答率 ${r===null?'—':r+'％'}</span>
+        <span class="bar"><i style="width:${r===null?0:r}%;background:${r!==null&&r>=70?'var(--moss)':'var(--seal)'}"></i></span></span>
+    </div>`;
+  });
+  h += `</div>
+  <div class="sec-title">記録の削除</div>
+  <div class="card">
+    <p class="muted" style="margin:0 0 12px">解答履歴とチェックをすべて消します。問題データは残ります。</p>
+    <button class="btn danger" onclick="resetProgress()">解答記録をすべて消す</button>
+  </div>`;
+  return h;
+}
+function resetProgress(){
+  if(!confirm('解答記録をすべて消します。よろしいですか。')) return;
+  PR = {}; saveProgress(); render();
+}
+
+/* ---------- 画面：データ ---------- */
+function renderData(){
+  const custom = Store.get('takken.custom', []);
+  return `
+  <div class="sec-title">過去問を追加する</div>
+  <div class="card">
+    <p class="muted" style="margin:0 0 12px">下の形式のJSONを貼り付けるか、ファイルを選ぶと問題が追加されます。同じidの問題は上書きされます。</p>
+    <input type="file" accept=".json,application/json" onchange="importFile(this)" style="margin-bottom:12px;font-size:13px">
+    <textarea id="imp" placeholder='[{"id":"R05-Q01","y":"令和5年","n":1,"c":"宅建業法","t":"免許","q":"問題文…","ch":["肢1","肢2","肢3","肢4"],"a":0,"e":"解説…"}]'></textarea>
+    <button class="btn" style="margin-top:10px" onclick="importText()">この内容を取り込む</button>
+    <p class="muted" style="margin:12px 0 0">
+      id：問題の識別子（重複不可）／y：年度／n：問題番号／c：${CATS.join('・')}のいずれか／t：見出し／q：問題文／ch：選択肢4つ／a：正解の位置（0〜3）／e：解説
+    </p>
+  </div>
+
+  <div class="sec-title">保存されているデータ</div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between"><span>収録演習問題</span><span class="muted">${BUILTIN.length}問</span></div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px"><span>追加した問題</span><span class="muted">${custom.length}問</span></div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;padding-top:10px;border-top:1px solid var(--rule)"><span style="font-weight:600">合計</span><span style="font-weight:600">${QS.length}問</span></div>
+  </div>
+
+  <div class="card">
+    <button class="btn quiet" onclick="exportAll()" style="margin-bottom:8px">追加した問題と記録を書き出す</button>
+    <button class="btn danger" onclick="clearCustom()">追加した問題を削除する</button>
+  </div>
+
+  <div class="sec-title">iPhoneのホーム画面に置く</div>
+  <div class="card">
+    <p class="muted" style="margin:0">Safariでこのファイルを開き、共有ボタンから「ホーム画面に追加」を選ぶと、アプリのように起動できます。記録はこの端末のブラウザに保存されます。</p>
+  </div>`;
+}
+
+function ingest(arr){
+  if(!Array.isArray(arr)) throw new Error('配列の形式ではありません');
+  const clean = arr.map((q,i)=>{
+    if(!q.id || !q.q || !Array.isArray(q.ch) || q.ch.length<2 || typeof q.a!=='number')
+      throw new Error((i+1)+'番目の問題の形式が正しくありません');
+    return {id:String(q.id), y:String(q.y||'その他'), n:Number(q.n||i+1),
+            c:CATS.includes(q.c)?q.c:'税・その他', t:q.t||'', q:String(q.q),
+            ch:q.ch.map(String), a:q.a, e:String(q.e||'')};
+  });
+  const cur = Store.get('takken.custom', []);
+  const map = new Map(cur.map(q=>[q.id,q]));
+  clean.forEach(q=>map.set(q.id,q));
+  Store.set('takken.custom', [...map.values()]);
+  loadQuestions();
+  alert(clean.length + '問を取り込みました。');
+  render();
+}
+function importText(){
+  const v = $('#imp').value.trim();
+  if(!v){ alert('取り込む内容が入力されていません。'); return; }
+  try{ ingest(JSON.parse(v)); $('#imp').value=''; }
+  catch(e){ alert('取り込めませんでした：' + e.message); }
+}
+function importFile(el){
+  const f = el.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { try{ ingest(JSON.parse(r.result)); }catch(e){ alert('取り込めませんでした：'+e.message); } el.value=''; };
+  r.readAsText(f);
+}
+function exportAll(){
+  const blob = new Blob([JSON.stringify({questions:Store.get('takken.custom',[]), progress:PR}, null, 1)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'takken-backup.json';
+  a.click();
+}
+function clearCustom(){
+  if(!confirm('追加した問題を削除します。よろしいですか。')) return;
+  Store.set('takken.custom', []); loadQuestions(); render();
+}
+
+/* ---------- ルーティング ---------- */
+function go(name){ view = {name}; if(name==='home') tab='home'; render(); window.scrollTo(0,0); }
+function openList(kind, key){ view = {name:'list', kind, key}; render(); window.scrollTo(0,0); }
+
+function render(){
+  let h = '';
+  if(tab==='stats') h = renderStats();
+  else if(tab==='data') h = renderData();
+  else if(view.name==='quiz' && session) h = renderQuiz();
+  else if(view.name==='result' && session) h = renderResult();
+  else if(view.name==='list') h = renderList();
+  else h = renderHome();
+  $('#app').innerHTML = h;
+
+  const solved = QS.filter(q=>done(q.id)).length;
+  $('#hdr-sub').textContent = `${solved}／${QS.length}問`;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+}
+
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick = () => {
+    tab = b.dataset.tab;
+    if(tab==='home' && view.name!=='quiz' && view.name!=='result') view={name:'home'};
+    if(tab!=='home') { /* 学習画面は保持 */ }
+    render(); window.scrollTo(0,0);
+  };
+});
+
+loadQuestions();
+render();
+
+/* ---------- PWA: Service Worker と設置案内 ---------- */
+function showBar(html, onGo, goLabel, key){
+  if(key && Store.get(key, false)) return;
+  const el = document.createElement('div');
+  el.className = 'bar-note';
+  el.innerHTML = '<span style="flex:1">' + html + '</span>';
+  if(onGo){
+    const b = document.createElement('button');
+    b.className = 'go'; b.textContent = goLabel;
+    b.onclick = () => { onGo(); el.remove(); };
+    el.appendChild(b);
+  }
+  const x = document.createElement('button');
+  x.className = 'x'; x.textContent = '\u00d7';
+  x.setAttribute('aria-label', '閉じる');
+  x.onclick = () => { if(key) Store.set(key, true); el.remove(); };
+  el.appendChild(x);
+  document.body.appendChild(el);
+  return el;
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const sw = reg.installing;
+        if(!sw) return;
+        sw.addEventListener('statechange', () => {
+          if(sw.state === 'installed' && navigator.serviceWorker.controller){
+            showBar('新しい問題・修正が届いています。', () => {
+              sw.postMessage('skip-waiting');
+              location.reload();
+            }, '更新する');
+          }
+        });
+      });
+    }).catch(() => {});
+  });
+}
+
+const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+if(!standalone && isIOS){
+  setTimeout(() => showBar('共有ボタン <span style="font-size:15px">\u2191</span> から「ホーム画面に追加」を選ぶと、アプリとして使えます。',
+    null, null, 'takken.hideIosHint'), 1500);
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', ev => {
+  ev.preventDefault();
+  deferredPrompt = ev;
+  showBar('ホーム画面に追加すると、オフラインでも開けます。', () => {
+    deferredPrompt.prompt();
+    deferredPrompt = null;
+  }, '追加', 'takken.hideInstallHint');
+});
+</script>
+</body>
+</html>
