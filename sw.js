@@ -3,16 +3,16 @@
    例: 'takken-v1' → 'takken-v2'
    利用者の端末では、次に開いたときに更新バナーが出ます。 */
 
-const CACHE = 'takken-v1';
+const CACHE = 'takken-v2';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icon-192.png',
+  './icon-512.png',
+  './maskable-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {
